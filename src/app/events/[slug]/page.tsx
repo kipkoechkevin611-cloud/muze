@@ -188,9 +188,6 @@ export default function EventDetailPage() {
                           <p className="font-bold text-blue-600">
                             KES {ticket.price.toLocaleString()}
                           </p>
-                          <p className="text-sm text-gray-500">
-                            {available} available
-                          </p>
                         </div>
                       </div>
                       
