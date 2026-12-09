@@ -1,24 +1,3 @@
-import { getEventBySlug, type Event } from '@/data/events';
-
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const event = getEventBySlug(params.slug);
-  if (!event) {
-    return {
-      title: 'Event Not Found',
-    };
-  }
-
-  return {
-    title: `${event.name} | Tickets | ${event.location}`,
-    description: `Get tickets for ${event.name} on ${event.date} at ${event.venue}, ${event.location}. Explore ticket options and book your spot now.`,
-    openGraph: {
-      title: `${event.name} | Tickets | ${event.location}`,
-      description: `Get tickets for ${event.name} on ${event.date} at ${event.venue}, ${event.location}.`,
-      images: [event.posterImage],
-    },
-  };
-}
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -26,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { getEventBySlug, type Event } from '@/data/events';
 
 export default function EventDetailPage() {
   const params = useParams();
