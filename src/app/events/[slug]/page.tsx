@@ -1,3 +1,24 @@
+import { getEventBySlug, type Event } from '@/data/events';
+
+export function generateMetadata({ params }: { params: { slug: string } }) {
+  const event = getEventBySlug(params.slug);
+  if (!event) {
+    return {
+      title: 'Event Not Found',
+    };
+  }
+
+  return {
+    title: `${event.name} | Tickets | ${event.location}`,
+    description: `Get tickets for ${event.name} on ${event.date} at ${event.venue}, ${event.location}. Explore ticket options and book your spot now.`,
+    openGraph: {
+      title: `${event.name} | Tickets | ${event.location}`,
+      description: `Get tickets for ${event.name} on ${event.date} at ${event.venue}, ${event.location}.`,
+      images: [event.posterImage],
+    },
+  };
+}
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -5,7 +26,6 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { getEventBySlug, type Event } from '@/data/events';
 
 export default function EventDetailPage() {
   const params = useParams();
@@ -140,7 +160,7 @@ export default function EventDetailPage() {
                 <svg className="w-5 h-5 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                {event.time}
+                {event.time === 'TBC' ? 'Start time to be announced' : event.time}
               </p>
               <p className="flex items-center text-gray-700">
                 <svg className="w-5 h-5 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -149,6 +169,17 @@ export default function EventDetailPage() {
                 </svg>
                 {event.venue}, {event.location}
               </p>
+              <a
+                href={`https://maps.google.com/?q=${encodeURIComponent(event.venue + ', ' + event.location)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
+              >
+                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+                Get Directions
+              </a>
             </div>
 
             <div className="bg-gray-50 p-6 rounded-lg shadow-sm mb-6">
@@ -157,15 +188,28 @@ export default function EventDetailPage() {
             </div>
 
             {/* Ticket Selection */}
-            <div className="bg-gray-50 p-6 rounded-lg shadow-sm">
-              <h2 className="text-xl font-semibold mb-4 text-black">Select Tickets</h2>
+            {event.isPast ? (
+              <div className="bg-gray-100 p-6 rounded-lg shadow-sm border border-gray-300">
+                <div className="text-center py-8">
+                  <svg className="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <h2 className="text-2xl font-bold text-gray-700 mb-2">Event Has Ended</h2>
+                  <p className="text-gray-600">This event has already taken place. Ticket sales are no longer available.</p>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-gray-50 p-6 rounded-lg shadow-sm">
+                <h2 className="text-xl font-semibold mb-4 text-black">Select Tickets</h2>
               
               <div className="space-y-4 mb-6">
                 {event.ticketCategories.map((ticket) => {
                   const available = ticket.availableQuantity;
-                  const isAvailable = available > 0;
+                  const isSoldOut = ticket.soldOut || available === 0;
+                  const isAvailable = !isSoldOut;
                   const qty = ticketQuantities[ticket.name] || 0;
-                  
+                  const isLimited = available > 0 && available <= 20;
+
                   return (
                     <div
                       key={ticket.name}
@@ -178,19 +222,36 @@ export default function EventDetailPage() {
                       }`}
                     >
                       <div className="flex justify-between items-start mb-3">
-                        <div>
-                          <h3 className="font-semibold text-black">{ticket.name}</h3>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="font-semibold text-black">{ticket.name}</h3>
+                            {isSoldOut && (
+                              <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                                SOLD OUT
+                              </span>
+                            )}
+                            {isLimited && !isSoldOut && (
+                              <span className="bg-orange-500 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                                ONLY {available} LEFT
+                              </span>
+                            )}
+                            {isAvailable && !isLimited && (
+                              <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                                AVAILABLE
+                              </span>
+                            )}
+                          </div>
                           {ticket.description && (
                             <p className="text-sm text-gray-700 mt-1">{ticket.description}</p>
                           )}
                         </div>
-                        <div className="text-right">
+                        <div className="text-right ml-4">
                           <p className="font-bold text-blue-600">
                             KES {ticket.price.toLocaleString()}
                           </p>
                         </div>
                       </div>
-                      
+
                       {isAvailable && (
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-700">Quantity:</span>
@@ -259,6 +320,7 @@ export default function EventDetailPage() {
                 </div>
               )}
             </div>
+            )}
           </div>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { events, getFeaturedEvent, type Event } from '@/data/events';
+import { events, getFeaturedEvent, getUpcomingEvents, type Event } from '@/data/events';
 
 export default function Home() {
   const [featuredEvent, setFeaturedEvent] = useState<Event | null>(null);
@@ -14,7 +14,7 @@ export default function Home() {
   useEffect(() => {
     // Load static data
     setFeaturedEvent(getFeaturedEvent() || null);
-    setAllEvents(events);
+    setAllEvents(getUpcomingEvents());
     setLoading(false);
   }, []);
 

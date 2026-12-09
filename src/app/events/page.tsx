@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { filterEvents, type Event } from '@/data/events';
+import { filterEvents, getPastEvents, type Event } from '@/data/events';
 
 function EventsContent() {
   const searchParams = useSearchParams();
@@ -20,6 +20,7 @@ function EventsContent() {
     'Coast Events',
     'Upcoming Events',
     'Featured Events',
+    'Past Events',
   ];
 
   useEffect(() => {
@@ -152,12 +153,21 @@ function EventsContent() {
                   <p className="text-blue-600 font-bold mb-3">
                     From KES {getLowestPrice(event.ticketCategories).toLocaleString()}
                   </p>
-                  <Link
-                    href={`/events/${event.slug}`}
-                    className="block w-full bg-blue-600 text-white text-center py-2 rounded-lg hover:bg-blue-700 transition-colors"
-                  >
-                    BUY TICKET
-                  </Link>
+                  {event.isPast ? (
+                    <button
+                      disabled
+                      className="block w-full bg-gray-400 text-white text-center py-2 rounded-lg cursor-not-allowed"
+                    >
+                      EVENT ENDED
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/events/${event.slug}`}
+                      className="block w-full bg-blue-600 text-white text-center py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      BUY TICKET
+                    </Link>
+                  )}
                 </div>
               </div>
             ))}
